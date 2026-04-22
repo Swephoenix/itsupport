@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookme - Konsultportal</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; line-height: 1.6; }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-copy h1,
+        .header-copy p {
+            margin: 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            text-decoration: none;
+            background: white;
+            color: var(--primary);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            background: #dbeafe;
+        }
+
+        .page {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .main-card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .portal-tabs {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .portal-tab {
+            width: auto;
+            background: #dbeafe;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        .portal-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .portal-card {
+            background: #f8fafc;
+            border: 1px solid #dbeafe;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        button:hover { background: var(--primary-dark); }
+
+        .portal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .portal-actions button,
+        .portal-actions a {
+            width: auto;
+        }
+
+        .secondary-btn {
+            background: #e2e8f0;
+            color: var(--text);
+        }
+
+        .secondary-btn:hover {
+            background: #cbd5e1;
+        }
+
+        .inline-field {
+            display: flex;
+            gap: 0.75rem;
+            align-items: end;
+            margin-top: 1rem;
+        }
+
+        .inline-field .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .inline-field button {
+            width: auto;
+        }
+
+        .slot-list {
+            margin-top: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .slot-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 0.9rem;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        .slot-chip button {
+            width: auto;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            background: white;
+            color: var(--primary-dark);
+            font-size: 0.85rem;
+        }
+
+        .slot-chip button:hover {
+            background: #bfdbfe;
+        }
+
+        .booking-list {
+            margin-top: 1rem;
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .booking-item {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 1rem;
+            background: white;
+        }
+
+        .booking-item strong {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .booking-meta {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+        }
+
+        .file-list {
+            margin: 0.4rem 0 0;
+            padding-left: 1rem;
+            color: var(--secondary);
+        }
+
+        .file-list a {
+            color: var(--primary-dark);
+        }
+
+        .empty-state {
+            color: var(--secondary);
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-bar { flex-direction: column; align-items: stretch; }
+            .back-link { text-align: center; }
+            .portal-tabs { flex-direction: column; }
+            .portal-tab { width: 100%; }
+            .portal-actions { flex-direction: column; }
+            .portal-actions button,
+            .portal-actions a { width: 100%; }
+            .inline-field { flex-direction: column; align-items: stretch; }
+            .inline-field button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="header-bar">
+        <div class="header-copy">
+            <h1>Konsultportal</h1>
+            <p>Logga in eller registrera dig som konsult och hantera dina tider.</p>
+        </div>
+        <a class="back-link" href="index.html">Till bokningssidan</a>
+    </div>
+</header>
+
+<main class="page">
+    <div class="main-card">
+        <div class="portal-tabs">
+            <button class="portal-tab active" id="loginTabBtn" onclick="showConsultantPortalTab('login')">Logga in</button>
+            <button class="portal-tab" id="registerTabBtn" onclick="showConsultantPortalTab('register')">Registrera dig</button>
+        </div>
+
+        <div class="portal-card" id="consultantLoginCard">
+            <div class="form-group">
+                <label for="consultantSelect">Konsult</label>
+                <input list="consultantOptions" id="consultantSelect" placeholder="Välj ditt namn">
+                <datalist id="consultantOptions"></datalist>
+            </div>
+            <div class="form-group">
+                <label for="consultantPassword">Lösenord</label>
+                <input type="password" id="consultantPassword" placeholder="Ange lösenord">
+            </div>
+            <div class="portal-actions">
+                <button onclick="consultantLogin()">Logga in</button>
+            </div>
+        </div>
+
+        <div class="portal-card" id="consultantRegisterCard" style="display: none;">
+            <div class="form-group">
+                <label for="registerConsultantName">Namn</label>
+                <input type="text" id="registerConsultantName" placeholder="Förnamn Efternamn">
+            </div>
+            <div class="form-group">
+                <label for="registerConsultantRole">Specialistområde</label>
+                <input type="text" id="registerConsultantRole" placeholder="Till exempel IT-support">
+            </div>
+            <div class="form-group">
+                <label for="registerConsultantPassword">Lösenord</label>
+                <input type="password" id="registerConsultantPassword" placeholder="Skapa ett lösenord">
+            </div>
+            <div class="form-group">
+                <label for="registerConsultantSlots">Tillgängliga tider</label>
+                <input type="text" id="registerConsultantSlots" placeholder="Till exempel 09:00, 10:30, 14:00">
+            </div>
+            <div class="portal-actions">
+                <button onclick="registerConsultant()">Registrera konsult</button>
+            </div>
+        </div>
+
+        <div class="portal-card" id="consultantDashboard" style="display: none;">
+            <h3 id="consultantDashboardTitle">Mina bokningar</h3>
+            <p id="consultantDashboardSubtitle"></p>
+            <div class="inline-field">
+                <div class="form-group">
+                    <label for="newAvailableTime">Lägg till ledig tid</label>
+                    <input type="text" id="newAvailableTime" placeholder="Till exempel 15:30">
+                </div>
+                <button onclick="addAvailableSlot()">Lägg till tid</button>
+            </div>
+            <div class="slot-list" id="consultantSlotList"></div>
+            <p class="empty-state" id="consultantSlotEmptyState" style="display: none;">Inga lediga tider upplagda ännu.</p>
+            <div class="booking-list" id="consultantBookingList"></div>
+            <p class="empty-state" id="consultantEmptyState" style="display: none;">Du har inga bokningar ännu.</p>
+            <div class="portal-actions">
+                <button class="secondary-btn" onclick="consultantLogout()">Logga ut</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    let consultants = [];
+    let loggedInConsultant = null;
+
+    async function init() {
+        await fetchConsultants();
+    }
+
+    function populateConsultantOptions() {
+        const consultantOptions = document.getElementById('consultantOptions');
+        consultantOptions.innerHTML = '';
+
+        consultants.forEach(c => {
+            const option = document.createElement('option');
+            option.value = c.name;
+            consultantOptions.appendChild(option);
+        });
+    }
+
+    async function fetchConsultants() {
+        try {
+            const response = await fetch('/api/consultants');
+            consultants = await response.json();
+            populateConsultantOptions();
+        } catch (error) {
+            console.error('Kunde inte ladda konsulter', error);
+        }
+    }
+
+    function showConsultantPortalTab(tab) {
+        const isRegister = tab === 'register';
+        document.getElementById('loginTabBtn').classList.toggle('active', !isRegister);
+        document.getElementById('registerTabBtn').classList.toggle('active', isRegister);
+        document.getElementById('consultantLoginCard').style.display = isRegister ? 'none' : 'block';
+        document.getElementById('consultantRegisterCard').style.display = isRegister ? 'block' : 'none';
+
+        if (loggedInConsultant) {
+            document.getElementById('consultantLoginCard').style.display = 'none';
+            document.getElementById('consultantRegisterCard').style.display = 'none';
+            document.getElementById('consultantDashboard').style.display = 'block';
+        }
+    }
+
+    async function consultantLogin() {
+        const consultantName = document.getElementById('consultantSelect').value.trim();
+        const password = document.getElementById('consultantPassword').value;
+
+        try {
+            const response = await fetch('/api/consultant-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: consultantName, password })
+            });
+            const payload = await response.json();
+
+            if (!response.ok) {
+                alert(payload.error || 'Fel namn eller lösenord.');
+                return;
+            }
+
+            loggedInConsultant = payload.consultant;
+            document.getElementById('consultantLoginCard').style.display = 'none';
+            document.getElementById('consultantRegisterCard').style.display = 'none';
+            document.getElementById('consultantDashboard').style.display = 'block';
+            renderConsultantDashboard(loggedInConsultant);
+        } catch (error) {
+            console.error('Kunde inte logga in', error);
+            alert('Kunde inte logga in.');
+        }
+    }
+
+    function consultantLogout() {
+        loggedInConsultant = null;
+        document.getElementById('consultantSelect').value = '';
+        document.getElementById('consultantPassword').value = '';
+        document.getElementById('newAvailableTime').value = '';
+        document.getElementById('consultantDashboard').style.display = 'none';
+        showConsultantPortalTab('login');
+    }
+
+    async function registerConsultant() {
+        const name = document.getElementById('registerConsultantName').value.trim();
+        const role = document.getElementById('registerConsultantRole').value.trim();
+        const password = document.getElementById('registerConsultantPassword').value;
+        const slotsInput = document.getElementById('registerConsultantSlots').value;
+
+        if (!name || !role || !password) {
+            alert("Fyll i namn, specialistområde och lösenord.");
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/consultant-register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name,
+                    role,
+                    password,
+                    slots: parseSlotInput(slotsInput)
+                })
+            });
+            const payload = await response.json();
+
+            if (!response.ok) {
+                alert(payload.error || 'Kunde inte registrera konsulten.');
+                return;
+            }
+
+            document.getElementById('registerConsultantName').value = '';
+            document.getElementById('registerConsultantRole').value = '';
+            document.getElementById('registerConsultantPassword').value = '';
+            document.getElementById('registerConsultantSlots').value = '';
+
+            loggedInConsultant = payload.consultant;
+            document.getElementById('consultantSelect').value = loggedInConsultant.name;
+            document.getElementById('consultantPassword').value = loggedInConsultant.password;
+            document.getElementById('consultantLoginCard').style.display = 'none';
+            document.getElementById('consultantRegisterCard').style.display = 'none';
+            document.getElementById('consultantDashboard').style.display = 'block';
+            showConsultantPortalTab('login');
+            renderConsultantDashboard(loggedInConsultant);
+            await fetchConsultants();
+            alert("Konsulten är registrerad och inloggad.");
+        } catch (error) {
+            console.error('Kunde inte registrera konsulten', error);
+            alert('Kunde inte registrera konsulten.');
+        }
+    }
+
+    async function addAvailableSlot() {
+        if (!loggedInConsultant) {
+            return;
+        }
+
+        const input = document.getElementById('newAvailableTime');
+        const slot = input.value.trim();
+
+        if (!slot) {
+            alert("Ange en tid att lägga till.");
+            return;
+        }
+
+        if (loggedInConsultant.slots.includes(slot)) {
+            alert("Den tiden finns redan bland dina lediga tider.");
+            return;
+        }
+
+        await updateSlot('add', slot);
+        input.value = '';
+    }
+
+    async function removeAvailableSlot(slotToRemove) {
+        if (!loggedInConsultant) {
+            return;
+        }
+        await updateSlot('remove', slotToRemove);
+    }
+
+    function parseSlotInput(value) {
+        if (!value.trim()) {
+            return [];
+        }
+
+        return [...new Set(
+            value
+                .split(',')
+                .map(slot => slot.trim())
+                .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b));
+    }
+
+    function renderConsultantDashboard(consultant) {
+        const title = document.getElementById('consultantDashboardTitle');
+        const subtitle = document.getElementById('consultantDashboardSubtitle');
+        const bookingList = document.getElementById('consultantBookingList');
+        const bookingEmptyState = document.getElementById('consultantEmptyState');
+        const slotList = document.getElementById('consultantSlotList');
+        const slotEmptyState = document.getElementById('consultantSlotEmptyState');
+
+        title.innerText = `${consultant.name} - mina bokningar`;
+        subtitle.innerText = consultant.role;
+        bookingList.innerHTML = '';
+        slotList.innerHTML = '';
+
+        if (!consultant.slots.length) {
+            slotEmptyState.style.display = 'block';
+        } else {
+            slotEmptyState.style.display = 'none';
+
+            consultant.slots
+                .slice()
+                .sort((a, b) => a.localeCompare(b))
+                .forEach(slot => {
+                    const chip = document.createElement('div');
+                    chip.className = 'slot-chip';
+                    chip.innerHTML = `
+                        <span>${slot}</span>
+                        <button onclick="removeAvailableSlot('${slot}')">Ta bort</button>
+                    `;
+                    slotList.appendChild(chip);
+                });
+        }
+
+        if (!consultant.bookings.length) {
+            bookingEmptyState.style.display = 'block';
+            return;
+        }
+
+        bookingEmptyState.style.display = 'none';
+
+        consultant.bookings
+            .slice()
+            .sort((a, b) => a.time.localeCompare(b.time))
+            .forEach(booking => {
+                const item = document.createElement('div');
+                item.className = 'booking-item';
+                const attachmentMarkup = booking.attachments.length
+                    ? `
+                        <div class="booking-meta">
+                            <strong>Filer</strong>
+                            <ul class="file-list">
+                                ${booking.attachments.map(file => `<li>${file.url ? `<a href="${file.url}" target="_blank" rel="noopener">${file.name}</a>` : file.name} (${formatFileSize(file.size)})</li>`).join('')}
+                            </ul>
+                        </div>
+                    `
+                    : '';
+
+                item.innerHTML = `
+                    <strong>${booking.time}</strong>
+                    <span>${booking.customerName}</span><br>
+                    <span>${booking.customerEmail}</span>
+                    ${booking.issueText ? `<div class="booking-meta"><strong>Arende</strong><span>${booking.issueText}</span></div>` : ''}
+                    ${attachmentMarkup}
+                `;
+                bookingList.appendChild(item);
+            });
+    }
+
+    function formatFileSize(size) {
+        if (size >= 1024 * 1024) {
+            return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        return `${Math.round(size / 1024)} kB`;
+    }
+
+    async function updateSlot(action, slot) {
+        try {
+            const response = await fetch('/api/consultant-slot', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    consultantId: loggedInConsultant.id,
+                    password: loggedInConsultant.password,
+                    action,
+                    slot
+                })
+            });
+            const payload = await response.json();
+
+            if (!response.ok) {
+                alert(payload.error || 'Kunde inte uppdatera tiden.');
+                return;
+            }
+
+            loggedInConsultant = payload.consultant;
+            renderConsultantDashboard(loggedInConsultant);
+            await fetchConsultants();
+        } catch (error) {
+            console.error('Kunde inte uppdatera tiden', error);
+            alert('Kunde inte uppdatera tiden.');
+        }
+    }
+
+    init();
+</script>
+</body>
+</html>

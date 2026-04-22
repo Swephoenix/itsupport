@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookme - Boka din konsult</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --success: #22c55e;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; line-height: 1.6; }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-copy {
+            text-align: center;
+            flex: 1;
+        }
+
+        .header-copy h1,
+        .header-copy p {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .consultant-login-btn {
+            display: inline-block;
+            width: auto;
+            background: white;
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .consultant-login-btn:hover {
+            background: #dbeafe;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Konsultlistan */
+        .sidebar {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .consultant-card {
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .consultant-card:hover { border-color: var(--primary); background: #eff6ff; }
+        .consultant-card.active { border-color: var(--primary); background: #dbeafe; font-weight: bold; }
+
+        .consultant-card h3 { margin: 0 0 0.25rem 0; font-size: 1.1rem; }
+        .consultant-card p { margin: 0; font-size: 0.85rem; color: var(--secondary); }
+
+        /* Bokningsvyn */
+        .main-content {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .booking-header {
+            border-bottom: 2px solid #f1f5f9;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .time-slot {
+            padding: 0.75rem;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .time-slot:hover:not(.booked) {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .time-slot.selected {
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        .time-slot.booked {
+            background: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        /* Formulär */
+        .booking-form {
+            margin-top: 2rem;
+            display: none;
+            border-top: 2px solid #f1f5f9;
+            padding-top: 1.5rem;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        input,
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        button:hover { background: var(--primary-dark); }
+
+        .success-msg {
+            display: none;
+            background: #dcfce7;
+            color: #166534;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .empty-state {
+            color: var(--secondary);
+            margin-top: 1rem;
+        }
+
+        .form-hint {
+            display: block;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: var(--secondary);
+        }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+            .header-bar { flex-direction: column; }
+            .consultant-login-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-bar">
+        <div class="header-copy">
+            <h1>Bookme</h1>
+            <p>Hitta och boka din expert på några sekunder</p>
+        </div>
+        <a class="consultant-login-btn" href="consultant.html">Konsultlogin</a>
+    </div>
+</header>
+
+<div class="container">
+    <!-- Sidebar med konsulter -->
+    <div class="sidebar" id="consultantList">
+        <h2>Våra konsulter</h2>
+        <!-- Demodata fylls i via JS -->
+    </div>
+
+    <!-- Huvudvy för bokning -->
+    <div class="main-content">
+        <div id="bookingView">
+            <div class="booking-header">
+                <h2 id="selectedName">Välj en konsult</h2>
+                <p id="selectedExpertise">Klicka på en person till vänster för att se lediga tider.</p>
+            </div>
+
+            <div class="time-grid" id="timeGrid">
+                <!-- Tider fylls i via JS -->
+            </div>
+
+            <div class="booking-form" id="bookingForm">
+                <h3>Bekräfta bokning</h3>
+                <p id="bookingSummary"></p>
+                <div class="form-group">
+                    <label>Ditt namn</label>
+                    <input type="text" id="customerName" placeholder="Förnamn Efternamn">
+                </div>
+                <div class="form-group">
+                    <label>E-post</label>
+                    <input type="email" id="customerEmail" placeholder="namn@exempel.se">
+                </div>
+                <div class="form-group">
+                    <label for="issueText">Kort beskrivning av ärendet</label>
+                    <textarea id="issueText" maxlength="500" placeholder="Beskriv kort vad du behöver hjälp med"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="issueFiles">Bifoga filer</label>
+                    <input type="file" id="issueFiles" multiple>
+                    <small class="form-hint">Max 10 MB per fil.</small>
+                </div>
+                <button onclick="confirmBooking()">Slutför bokning</button>
+            </div>
+
+            <div class="success-msg" id="successMsg">
+                🎉 Bokningen är bekräftad! En inbjudan har skickats till din e-post.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+    let consultants = [];
+
+    let selectedConsultant = null;
+    let selectedTime = null;
+
+    async function init() {
+        await fetchConsultants();
+    }
+
+    function renderConsultants() {
+        const listEl = document.getElementById('consultantList');
+        listEl.innerHTML = '<h2>Våra konsulter</h2>';
+
+        consultants.forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'consultant-card';
+            div.innerHTML = `<h3>${c.name}</h3><p>${c.role}</p>`;
+            div.onclick = () => selectConsultant(c, div);
+            listEl.appendChild(div);
+        });
+    }
+
+    async function fetchConsultants() {
+        try {
+            const response = await fetch('/api/consultants');
+            const data = await response.json();
+            consultants = data;
+            renderConsultants();
+        } catch (error) {
+            console.error('Kunde inte ladda konsulter', error);
+            document.getElementById('consultantList').innerHTML = '<h2>Våra konsulter</h2><p class="empty-state">Kunde inte ladda konsulter.</p>';
+        }
+    }
+
+    function selectConsultant(consultant, element) {
+        selectedConsultant = consultant;
+        selectedTime = null;
+        
+        // Uppdatera UI i listan
+        document.querySelectorAll('.consultant-card').forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+
+        // Uppdatera bokningsvy
+        document.getElementById('selectedName').innerText = consultant.name;
+        document.getElementById('selectedExpertise').innerText = consultant.role;
+        document.getElementById('bookingForm').style.display = 'none';
+        document.getElementById('successMsg').style.display = 'none';
+
+        renderSlots(consultant.slots);
+    }
+
+    function renderSlots(slots) {
+        const grid = document.getElementById('timeGrid');
+        grid.innerHTML = '';
+
+        if (!slots.length) {
+            grid.innerHTML = '<p class="empty-state">Inga lediga tider just nu.</p>';
+            return;
+        }
+
+        slots.forEach(time => {
+            const slot = document.createElement('div');
+            slot.className = 'time-slot';
+            slot.innerText = time;
+            slot.onclick = () => selectTimeSlot(time, slot);
+            grid.appendChild(slot);
+        });
+    }
+
+    function selectTimeSlot(time, element) {
+        selectedTime = time;
+        
+        document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected'));
+        element.classList.add('selected');
+
+        document.getElementById('bookingForm').style.display = 'block';
+        document.getElementById('bookingSummary').innerText = `Bokning med ${selectedConsultant.name} kl. ${time}`;
+        document.getElementById('successMsg').style.display = 'none';
+    }
+
+    async function confirmBooking() {
+        const name = document.getElementById('customerName').value;
+        const email = document.getElementById('customerEmail').value;
+        const issueText = document.getElementById('issueText').value.trim();
+        const fileInput = document.getElementById('issueFiles');
+        const files = Array.from(fileInput.files);
+
+        if(!name || !email) {
+            alert("Vänligen fyll i både namn och e-post.");
+            return;
+        }
+
+        if (files.some(file => file.size > MAX_FILE_SIZE)) {
+            alert("Varje bifogad fil måste vara högst 10 MB.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('consultantId', selectedConsultant.id);
+        formData.append('customerName', name);
+        formData.append('customerEmail', email);
+        formData.append('time', selectedTime);
+        formData.append('issueText', issueText);
+        files.forEach(file => formData.append('files', file));
+
+        try {
+            const response = await fetch('/api/bookings', {
+                method: 'POST',
+                body: formData
+            });
+            const payload = await response.json();
+
+            if (!response.ok) {
+                alert(payload.error || 'Kunde inte spara bokningen.');
+                return;
+            }
+        } catch (error) {
+            console.error('Kunde inte spara bokningen', error);
+            alert('Kunde inte spara bokningen.');
+            return;
+        }
+
+        const bookedConsultantName = selectedConsultant.name;
+        const bookedTime = selectedTime;
+
+        document.getElementById('bookingForm').style.display = 'none';
+        document.getElementById('timeGrid').innerHTML = '';
+        document.getElementById('successMsg').style.display = 'block';
+        document.getElementById('customerName').value = '';
+        document.getElementById('customerEmail').value = '';
+        document.getElementById('issueText').value = '';
+        fileInput.value = '';
+        await fetchConsultants();
+        selectedConsultant = null;
+        selectedTime = null;
+        
+        console.log(`Bokning genomförd för ${name} (${email}) med ${bookedConsultantName} kl ${bookedTime}`);
+    }
+
+    init();
+</script>
+
+</body>
+</html>
