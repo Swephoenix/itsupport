@@ -3,409 +3,1031 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bookme - Boka din konsult</title>
+    <title>Boka IT-Tekniker | Premium Support</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --secondary: #64748b;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #1e293b;
-            --success: #22c55e;
+            --primary: #0066FF;
+            --primary-light: #EBF3FF;
+            --text-main: #1D1D1F;
+            --text-secondary: #6E6E73;
+            --bg: #F5F5F7;
+            --card: #FFFFFF;
+            --border: #D2D2D7;
+            --success: #34C759;
+            --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); margin: 0; line-height: 1.6; }
-
-        header {
-            background: var(--primary);
-            color: white;
-            padding: 1rem 2rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        * {
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .header-bar {
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Container & Glassmorphism */
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            min-height: 760px;
+            background: var(--card);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Progress Header */
+        .header {
+            padding: 32px 40px 10px;
+        }
+
+        .header-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
-            max-width: 1200px;
-            margin: 0 auto;
+            gap: 12px;
+            margin-bottom: 16px;
         }
 
-        .header-copy {
-            text-align: center;
+        .step-indicator {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .dot {
+            height: 4px;
+            flex: 1;
+            background: var(--border);
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .dot.active {
+            background: var(--primary);
+        }
+
+        /* Typography */
+        h1 { font-weight: 700; font-size: 24px; margin: 0; }
+        h2 { font-weight: 600; font-size: 18px; margin-bottom: 8px; }
+        p { color: var(--text-secondary); font-size: 15px; line-height: 1.5; }
+
+        /* Step Management */
+        .steps-wrapper {
+            display: flex;
+            width: 400%; /* 4 steg */
+            transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
             flex: 1;
         }
 
-        .header-copy h1,
-        .header-copy p {
-            margin-left: auto;
-            margin-right: auto;
+        .step-content {
+            width: 25%;
+            padding: 20px 40px 40px;
         }
 
-        .consultant-login-btn {
-            display: inline-block;
-            width: auto;
-            background: white;
-            color: var(--primary);
-            font-weight: 600;
-            text-decoration: none;
+        .time-step {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
         }
 
-        .consultant-login-btn:hover {
-            background: #dbeafe;
+        /* Step 1: Date & Time UX */
+        .date-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 15px;
+            scrollbar-width: none;
+            scroll-snap-type: x mandatory;
         }
+        .date-scroll::-webkit-scrollbar { display: none; }
 
-        .container {
-            display: grid;
-            grid-template-columns: 300px 1fr;
-            gap: 2rem;
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        }
-
-        /* Konsultlistan */
-        .sidebar {
-            background: var(--card);
-            padding: 1.5rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-            height: fit-content;
-        }
-
-        .consultant-card {
-            padding: 1rem;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            margin-bottom: 1rem;
+        .date-card {
+            flex: 0 0 80px;
+            height: 90px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
-            transition: all 0.2s;
+            scroll-snap-align: start;
+            transition: var(--transition);
         }
 
-        .consultant-card:hover { border-color: var(--primary); background: #eff6ff; }
-        .consultant-card.active { border-color: var(--primary); background: #dbeafe; font-weight: bold; }
-
-        .consultant-card h3 { margin: 0 0 0.25rem 0; font-size: 1.1rem; }
-        .consultant-card p { margin: 0; font-size: 0.85rem; color: var(--secondary); }
-
-        /* Bokningsvyn */
-        .main-content {
-            background: var(--card);
-            padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        .date-card.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
         }
 
-        .booking-header {
-            border-bottom: 2px solid #f1f5f9;
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
+        .time-section {
+            margin-top: 24px;
+            flex: 1;
+            min-height: 420px;
+            overflow-y: auto;
+            padding-right: 5px;
         }
+
+        .time-section::-webkit-scrollbar { width: 4px; }
+        .time-section::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
 
         .time-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 1rem;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
         }
 
-        .time-slot {
-            padding: 0.75rem;
+        .time-pill {
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
             text-align: center;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
+            font-weight: 500;
             cursor: pointer;
             transition: 0.2s;
         }
 
-        .time-slot:hover:not(.booked) {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
+        .time-pill:hover { border-color: var(--primary); background: var(--primary-light); }
 
-        .time-slot.selected {
-            background: var(--primary-dark);
-            color: white;
-        }
-
-        .time-slot.booked {
-            background: #f1f5f9;
-            color: #94a3b8;
-            cursor: not-allowed;
-            text-decoration: line-through;
-        }
-
-        /* Formulär */
-        .booking-form {
-            margin-top: 2rem;
-            display: none;
-            border-top: 2px solid #f1f5f9;
-            padding-top: 1.5rem;
-        }
-
-        .form-group { margin-bottom: 1rem; }
-        label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
-        input,
-        textarea {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-        }
-
-        textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
-
-        button {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 6px;
+        /* Step 2: Technician Cards */
+        .tech-card {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 12px;
             cursor: pointer;
-            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .tech-card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.05); border-color: var(--primary); }
+
+        .tech-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #f0f0f2;
+            margin-right: 16px;
+            overflow: hidden;
+        }
+
+        .tech-info div { font-weight: 600; font-size: 15px; }
+        .tech-info span { font-size: 13px; color: var(--text-secondary); }
+
+        /* Step 3: Inputs */
+        .input-group { margin-bottom: 16px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary); }
+        input[type="text"], input[type="email"], textarea {
             width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.2s;
         }
+        input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light); }
 
-        button:hover { background: var(--primary-dark); }
-
-        .success-msg {
-            display: none;
-            background: #dcfce7;
-            color: #166534;
-            padding: 1rem;
-            border-radius: 6px;
-            margin-top: 1rem;
+        .file-upload {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 24px;
             text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .file-upload:hover { border-color: var(--primary); background: var(--primary-light); }
+
+        /* Buttons */
+        .btn-row { display: flex; gap: 12px; margin-top: 24px; }
+        .btn {
+            padding: 16px 24px;
+            border-radius: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 15px;
+        }
+        .btn-next { background: var(--primary); color: white; flex: 2; }
+        .btn-next:hover { opacity: 0.9; transform: scale(1.02); }
+        .btn-back { background: var(--bg); color: var(--text-secondary); flex: 1; }
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid rgba(0, 102, 255, 0.18);
+            padding: 12px 16px;
+        }
+        .btn-secondary:hover {
+            background: var(--primary-light);
         }
 
-        .empty-state {
-            color: var(--secondary);
-            margin-top: 1rem;
+        .selected-time {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
         }
 
-        .form-hint {
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(16, 24, 40, 0.44);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 20;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .portal-modal {
+            width: min(760px, 100%);
+            max-height: 92vh;
+            overflow-y: auto;
+            background: var(--card);
+            border-radius: 28px;
+            box-shadow: 0 30px 60px rgba(15, 23, 42, 0.18);
+            padding: 28px;
+        }
+
+        .portal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .portal-panel {
+            display: none;
+        }
+
+        .portal-panel.active {
             display: block;
-            margin-top: 0.4rem;
-            font-size: 0.85rem;
-            color: var(--secondary);
         }
 
-        @media (max-width: 768px) {
-            .container { grid-template-columns: 1fr; }
-            .header-bar { flex-direction: column; }
-            .consultant-login-btn { width: 100%; }
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
         }
+
+        .duration-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .dashboard-card {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            background: #fcfcfd;
+        }
+
+        .dashboard-card h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+        }
+
+        .dashboard-card p {
+            margin: 0;
+        }
+
+        .list-card {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            margin-top: 16px;
+        }
+
+        .portal-list {
+            list-style: none;
+            margin: 14px 0 0;
+            padding: 0;
+            display: grid;
+            gap: 12px;
+        }
+
+        .portal-list li {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            background: white;
+        }
+
+        .portal-list strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .portal-empty {
+            padding: 14px;
+            border-radius: 14px;
+            background: var(--bg);
+            color: var(--text-secondary);
+            margin-top: 14px;
+        }
+
+        .inline-form {
+            display: grid;
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .close-btn {
+            border: none;
+            background: var(--bg);
+            color: var(--text-secondary);
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .app-footer {
+            position: fixed;
+            right: 48px;
+            bottom: 40px;
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        @media (max-width: 720px) {
+            body {
+                align-items: flex-start;
+                padding: 12px;
+            }
+
+            .app-container,
+            .portal-modal {
+                border-radius: 20px;
+            }
+
+            .header,
+            .step-content,
+            .portal-modal {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .header-top,
+            .portal-header,
+            .portal-grid {
+                grid-template-columns: 1fr;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .app-footer,
+            .btn-row {
+                flex-direction: column;
+            }
+
+            .app-footer {
+                position: static;
+                width: 100%;
+                padding: 16px 12px 0;
+                justify-content: stretch;
+            }
+
+            .btn,
+            .btn-secondary {
+                width: 100%;
+            }
+        }
+        /* Success State */
+        .success-check {
+            width: 80px;
+            height: 80px;
+            background: var(--success);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 24px;
+            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
     </style>
 </head>
 <body>
 
-<header>
-    <div class="header-bar">
-        <div class="header-copy">
-            <h1>Bookme</h1>
-            <p>Hitta och boka din expert på några sekunder</p>
+<div class="app-container">
+    <div class="header">
+        <div class="header-top">
+            <h1>Boka IT-tekniker</h1>
         </div>
-        <a class="consultant-login-btn" href="consultant.html">Konsultlogin</a>
-    </div>
-</header>
-
-<div class="container">
-    <!-- Sidebar med konsulter -->
-    <div class="sidebar" id="consultantList">
-        <h2>Våra konsulter</h2>
-        <!-- Demodata fylls i via JS -->
+        <div class="step-indicator">
+            <div class="dot active"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
     </div>
 
-    <!-- Huvudvy för bokning -->
-    <div class="main-content">
-        <div id="bookingView">
-            <div class="booking-header">
-                <h2 id="selectedName">Välj en konsult</h2>
-                <p id="selectedExpertise">Klicka på en person till vänster för att se lediga tider.</p>
+    <div class="steps-wrapper" id="stepsWrapper">
+        <!-- STEG 1: TID OCH DAG -->
+        <div class="step-content time-step">
+            <h2>Välj en tid</h2>
+            <div class="duration-badge">30 min session</div>
+            <p>När passar det att vi tittar på ditt ärende? Alla bokningar är 30 minuter.</p>
+            
+            <div class="date-scroll">
+                <div class="date-card selected" onclick="selectDate(this, 'Mån 20 Maj')">
+                    <small>Maj</small>
+                    <strong>20</strong>
+                </div>
+                <div class="date-card" onclick="selectDate(this, 'Tis 21 Maj')">
+                    <small>Maj</small>
+                    <strong>21</strong>
+                </div>
+                <div class="date-card" onclick="selectDate(this, 'Ons 22 Maj')">
+                    <small>Maj</small>
+                    <strong>22</strong>
+                </div>
+                <div class="date-card" onclick="selectDate(this, 'Tor 23 Maj')">
+                    <small>Maj</small>
+                    <strong>23</strong>
+                </div>
+                <div class="date-card" onclick="selectDate(this, 'Fre 24 Maj')">
+                    <small>Maj</small>
+                    <strong>24</strong>
+                </div>
             </div>
 
-            <div class="time-grid" id="timeGrid">
-                <!-- Tider fylls i via JS -->
+            <div class="time-section">
+                <span class="time-title" style="display:block; margin: 15px 0 10px; font-size: 13px; font-weight: 700; color:#999;">FÖRMIDDAG</span>
+                <div class="time-grid" id="morningTimeGrid"></div>
+                <span class="time-title" style="display:block; margin: 15px 0 10px; font-size: 13px; font-weight: 700; color:#999;">EFTERMIDDAG</span>
+                <div class="time-grid" id="afternoonTimeGrid"></div>
+            </div>
+        </div>
+
+        <!-- STEG 2: KONSULT -->
+        <div class="step-content">
+            <h2>Välj tekniker</h2>
+            <p>Dessa tekniker är tillgängliga den valda tiden.</p>
+            
+            <div id="techList"></div>
+
+            <button class="btn btn-back" onclick="navigate(0)">← Tillbaka</button>
+        </div>
+
+        <!-- STEG 3: KONTAKTUPPGIFTER -->
+        <div class="step-content">
+            <h2>Dina uppgifter</h2>
+            <p>Berätta vem du är och vad vi ska lösa.</p>
+
+            <div class="input-group">
+                <label>Fullständigt namn</label>
+                <input type="text" id="userName" placeholder="Förnamn Efternamn">
             </div>
 
-            <div class="booking-form" id="bookingForm">
-                <h3>Bekräfta bokning</h3>
-                <p id="bookingSummary"></p>
-                <div class="form-group">
-                    <label>Ditt namn</label>
-                    <input type="text" id="customerName" placeholder="Förnamn Efternamn">
-                </div>
-                <div class="form-group">
-                    <label>E-post</label>
-                    <input type="email" id="customerEmail" placeholder="namn@exempel.se">
-                </div>
-                <div class="form-group">
-                    <label for="issueText">Kort beskrivning av ärendet</label>
-                    <textarea id="issueText" maxlength="500" placeholder="Beskriv kort vad du behöver hjälp med"></textarea>
-                </div>
-                <div class="form-group">
-                    <label for="issueFiles">Bifoga filer</label>
-                    <input type="file" id="issueFiles" multiple>
-                    <small class="form-hint">Max 10 MB per fil.</small>
-                </div>
-                <button onclick="confirmBooking()">Slutför bokning</button>
+            <div class="input-group">
+                <label>E-postadress</label>
+                <input type="email" id="userEmail" placeholder="namn@foretag.se">
             </div>
 
-            <div class="success-msg" id="successMsg">
-                🎉 Bokningen är bekräftad! En inbjudan har skickats till din e-post.
+            <div class="input-group">
+                <label>Beskriv ärendet</label>
+                <textarea id="issue" rows="3" placeholder="Beskriv problemet..."></textarea>
+            </div>
+
+            <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                <input type="file" id="fileInput" hidden>
+                <span style="font-size: 20px; display:block;">📎</span>
+                <span style="font-size: 13px; font-weight: 600; color: var(--primary);">Bifoga skärmklipp eller loggar</span>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-back" onclick="navigate(1)">Bakåt</button>
+                <button class="btn btn-next" onclick="validateAndBook()">Slutför bokning</button>
+            </div>
+        </div>
+
+        <!-- STEG 4: BEKRÄFTELSE -->
+        <div class="step-content" style="text-align: center; padding-top: 60px;">
+            <div class="success-check">✓</div>
+            <h2>Bokningen är klar!</h2>
+            <p id="finalMsg">Vi ses den 20 maj. En bekräftelse har skickats till din e-post.</p>
+            <br>
+            <button class="btn btn-next" style="width: 100%" onclick="location.reload()">Stäng</button>
+        </div>
+    </div>
+
+</div>
+
+<div class="app-footer">
+    <button class="btn btn-secondary" type="button" onclick="openConsultantPortal('register')">Skapa konsultkonto</button>
+    <button class="btn btn-secondary" type="button" onclick="openConsultantPortal('login')">Konsult-login</button>
+</div>
+
+<div class="modal-backdrop" id="consultantPortal">
+    <div class="portal-modal">
+        <div class="portal-header">
+            <div>
+                <h2>Konsultportal</h2>
+                <p>Skapa konto eller logga in för att se bokningar och ange när du är tillgänglig.</p>
+            </div>
+            <button class="close-btn" type="button" onclick="closeConsultantPortal()">✕</button>
+        </div>
+
+        <div class="portal-panel active" id="panel-register">
+            <div class="inline-form">
+                <div class="input-group">
+                    <label>Namn</label>
+                    <input type="text" id="consultantRegisterName" placeholder="Förnamn Efternamn">
+                </div>
+                <div class="input-group">
+                    <label>E-postadress</label>
+                    <input type="email" id="consultantRegisterEmail" placeholder="namn@foretag.se">
+                </div>
+                <div class="input-group">
+                    <label>Lösenord</label>
+                    <input type="text" id="consultantRegisterPassword" placeholder="Välj ett lösenord">
+                </div>
+                <button class="btn btn-next" type="button" onclick="registerConsultant()">Skapa konto</button>
+            </div>
+        </div>
+
+        <div class="portal-panel" id="panel-login">
+            <div class="inline-form">
+                <div class="input-group">
+                    <label>E-postadress</label>
+                    <input type="email" id="consultantLoginEmail" placeholder="namn@foretag.se">
+                </div>
+                <div class="input-group">
+                    <label>Lösenord</label>
+                    <input type="text" id="consultantLoginPassword" placeholder="Ditt lösenord">
+                </div>
+                <button class="btn btn-next" type="button" onclick="loginConsultant()">Logga in</button>
+            </div>
+        </div>
+
+        <div class="portal-panel" id="panel-dashboard">
+            <div id="dashboardLoggedOut" class="portal-empty">Logga in som konsult för att se dina bokningar och din tillgänglighet.</div>
+
+            <div id="dashboardLoggedIn" style="display:none;">
+                <div class="portal-grid">
+                    <div class="dashboard-card">
+                        <h3 id="consultantGreeting">Inloggad konsult</h3>
+                        <p id="consultantMeta">Specialområde</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Tillgängliga tider</h3>
+                        <p>Publicera 30-minuterspass som kunder kan boka mot dig.</p>
+                    </div>
+                </div>
+
+                <div class="list-card">
+                    <h3>Mina bokningar</h3>
+                    <ul class="portal-list" id="consultantBookings"></ul>
+                    <div class="portal-empty" id="consultantBookingsEmpty">Inga bokningar ännu.</div>
+                </div>
+
+                <div class="list-card">
+                    <h3>Lägg till tillgänglighet</h3>
+                    <div class="inline-form">
+                        <div class="input-group">
+                            <label>Datum</label>
+                            <input type="text" id="availabilityDate" placeholder="Exempel: Mån 27 Maj">
+                        </div>
+                        <div class="input-group">
+                            <label>Tider</label>
+                            <div class="time-grid" id="availabilityTimeGrid"></div>
+                        </div>
+                        <button class="btn btn-next" type="button" onclick="saveAvailability()">Spara tillgänglighet</button>
+                    </div>
+                    <ul class="portal-list" id="consultantAvailability"></ul>
+                    <div class="portal-empty" id="consultantAvailabilityEmpty">Ingen tillgänglighet registrerad ännu.</div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-back" type="button" onclick="logoutConsultant()">Logga ut</button>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+    const API_BASE = '';
+    let currentStep = 0;
+    let bookingData = {
+        date: 'Mån 20 Maj',
+        time: '',
+        tech: '',
+        consultantId: null,
+        name: '',
+        email: ''
+    };
+    let selectedAvailabilityTimes = [];
+    let authToken = localStorage.getItem('consultantAuthToken') || '';
+    let currentConsultant = null;
     let consultants = [];
+    const MORNING_TIMES = ['08:00', '08:30', '09:00', '09:30', '10:00', '10:30'];
+    const AFTERNOON_TIMES = ['13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'];
 
-    let selectedConsultant = null;
-    let selectedTime = null;
+    async function apiFetch(path, options = {}) {
+        const headers = {
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+        };
 
-    async function init() {
-        await fetchConsultants();
+        if (authToken) {
+            headers.Authorization = `Bearer ${authToken}`;
+        }
+
+        const response = await fetch(`${API_BASE}${path}`, {
+            ...options,
+            headers
+        });
+
+        const text = await response.text();
+        const data = text ? JSON.parse(text) : {};
+
+        if (!response.ok) {
+            throw new Error(data.error || 'Ett fel uppstod');
+        }
+
+        return data;
+    }
+
+    function getCurrentConsultant() {
+        return currentConsultant;
+    }
+
+    function getAvatarColor(index) {
+        const colors = ['0066FF', '34C759', 'AF52DE', 'FF9500', 'FF2D55'];
+        return colors[index % colors.length];
+    }
+
+    function renderBookingTimes() {
+        document.getElementById('morningTimeGrid').innerHTML = MORNING_TIMES.map((time) => `
+            <div class="time-pill" onclick="selectTime('${time}')">${time}</div>
+        `).join('');
+
+        document.getElementById('afternoonTimeGrid').innerHTML = AFTERNOON_TIMES.map((time) => `
+            <div class="time-pill" onclick="selectTime('${time}')">${time}</div>
+        `).join('');
+    }
+
+    function renderAvailabilityTimes() {
+        const allTimes = [...MORNING_TIMES, ...AFTERNOON_TIMES];
+        document.getElementById('availabilityTimeGrid').innerHTML = allTimes.map((time) => `
+            <div class="time-pill" onclick="toggleAvailabilityTime(this, '${time}')">${time}</div>
+        `).join('');
     }
 
     function renderConsultants() {
-        const listEl = document.getElementById('consultantList');
-        listEl.innerHTML = '<h2>Våra konsulter</h2>';
+        const techList = document.getElementById('techList');
 
-        consultants.forEach(c => {
-            const div = document.createElement('div');
-            div.className = 'consultant-card';
-            div.innerHTML = `<h3>${c.name}</h3><p>${c.role}</p>`;
-            div.onclick = () => selectConsultant(c, div);
-            listEl.appendChild(div);
-        });
+        if (!consultants.length) {
+            techList.innerHTML = '<div class="portal-empty">Inga konsulter kunde hämtas just nu.</div>';
+            return;
+        }
+
+        techList.innerHTML = consultants.map((consultant, index) => `
+            <div class="tech-card" onclick="selectTech(${consultant.id}, '${consultant.name.replace(/'/g, "\\'")}')">
+                <div class="tech-avatar">
+                    <img
+                        src="https://ui-avatars.com/api/?name=${encodeURIComponent(consultant.name)}&background=${getAvatarColor(index)}&color=fff"
+                        width="48"
+                        height="48"
+                        alt="${consultant.name}"
+                    >
+                </div>
+                <div class="tech-info">
+                    <div>${consultant.name}</div>
+                    <span>${consultant.specialty}</span>
+                </div>
+            </div>
+        `).join('');
     }
 
-    async function fetchConsultants() {
+    async function loadConsultants() {
         try {
-            const response = await fetch('/api/consultants');
-            const data = await response.json();
-            consultants = data;
+            const data = await apiFetch('/api/consultants', { headers: {} });
+            consultants = data.consultants || [];
             renderConsultants();
         } catch (error) {
-            console.error('Kunde inte ladda konsulter', error);
-            document.getElementById('consultantList').innerHTML = '<h2>Våra konsulter</h2><p class="empty-state">Kunde inte ladda konsulter.</p>';
+            document.getElementById('techList').innerHTML = `<div class="portal-empty">${error.message}</div>`;
         }
     }
 
-    function selectConsultant(consultant, element) {
-        selectedConsultant = consultant;
-        selectedTime = null;
-        
-        // Uppdatera UI i listan
-        document.querySelectorAll('.consultant-card').forEach(el => el.classList.remove('active'));
-        element.classList.add('active');
-
-        // Uppdatera bokningsvy
-        document.getElementById('selectedName').innerText = consultant.name;
-        document.getElementById('selectedExpertise').innerText = consultant.role;
-        document.getElementById('bookingForm').style.display = 'none';
-        document.getElementById('successMsg').style.display = 'none';
-
-        renderSlots(consultant.slots);
-    }
-
-    function renderSlots(slots) {
-        const grid = document.getElementById('timeGrid');
-        grid.innerHTML = '';
-
-        if (!slots.length) {
-            grid.innerHTML = '<p class="empty-state">Inga lediga tider just nu.</p>';
+    async function hydrateCurrentConsultant() {
+        if (!authToken) {
+            currentConsultant = null;
+            renderConsultantDashboard();
             return;
         }
 
-        slots.forEach(time => {
-            const slot = document.createElement('div');
-            slot.className = 'time-slot';
-            slot.innerText = time;
-            slot.onclick = () => selectTimeSlot(time, slot);
-            grid.appendChild(slot);
+        try {
+            const data = await apiFetch('/api/consultants/me');
+            currentConsultant = data.consultant;
+        } catch (error) {
+            authToken = '';
+            currentConsultant = null;
+            localStorage.removeItem('consultantAuthToken');
+        }
+
+        renderConsultantDashboard();
+    }
+
+    function navigate(stepIndex) {
+        currentStep = stepIndex;
+        // Flytta containern
+        document.getElementById('stepsWrapper').style.transform = `translateX(-${stepIndex * 25}%)`;
+        
+        // Uppdatera prickar
+        const dots = document.querySelectorAll('.dot');
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i <= stepIndex);
         });
     }
 
-    function selectTimeSlot(time, element) {
-        selectedTime = time;
-        
-        document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected'));
+    function selectDate(element, dateVal) {
+        document.querySelectorAll('.date-card').forEach(c => c.classList.remove('selected'));
         element.classList.add('selected');
-
-        document.getElementById('bookingForm').style.display = 'block';
-        document.getElementById('bookingSummary').innerText = `Bokning med ${selectedConsultant.name} kl. ${time}`;
-        document.getElementById('successMsg').style.display = 'none';
+        bookingData.date = dateVal;
     }
 
-    async function confirmBooking() {
-        const name = document.getElementById('customerName').value;
-        const email = document.getElementById('customerEmail').value;
-        const issueText = document.getElementById('issueText').value.trim();
-        const fileInput = document.getElementById('issueFiles');
-        const files = Array.from(fileInput.files);
+    function selectTime(timeVal) {
+        bookingData.time = timeVal;
+        navigate(1);
+    }
 
-        if(!name || !email) {
-            alert("Vänligen fyll i både namn och e-post.");
+    function selectTech(consultantId, techName) {
+        bookingData.consultantId = consultantId;
+        bookingData.tech = techName;
+        navigate(2);
+    }
+
+    async function validateAndBook() {
+        const name = document.getElementById('userName').value;
+        const email = document.getElementById('userEmail').value;
+
+        if(!name || !email || !email.includes('@')) {
+            alert('Vänligen fyll i namn och en giltig e-post.');
             return;
         }
 
-        if (files.some(file => file.size > MAX_FILE_SIZE)) {
-            alert("Varje bifogad fil måste vara högst 10 MB.");
+        if (!bookingData.tech || !bookingData.consultantId) {
+            alert('Välj en konsult först.');
             return;
         }
 
-        const formData = new FormData();
-        formData.append('consultantId', selectedConsultant.id);
-        formData.append('customerName', name);
-        formData.append('customerEmail', email);
-        formData.append('time', selectedTime);
-        formData.append('issueText', issueText);
-        files.forEach(file => formData.append('files', file));
+        bookingData.name = name;
+        bookingData.email = email;
 
         try {
-            const response = await fetch('/api/bookings', {
+            await apiFetch('/api/bookings', {
                 method: 'POST',
-                body: formData
+                body: JSON.stringify({
+                    consultantId: bookingData.consultantId,
+                    consultantName: bookingData.tech,
+                    customerName: name,
+                    customerEmail: email,
+                    issue: document.getElementById('issue').value,
+                    date: bookingData.date,
+                    time: bookingData.time
+                })
             });
-            const payload = await response.json();
-
-            if (!response.ok) {
-                alert(payload.error || 'Kunde inte spara bokningen.');
-                return;
-            }
         } catch (error) {
-            console.error('Kunde inte spara bokningen', error);
-            alert('Kunde inte spara bokningen.');
+            alert(error.message);
             return;
         }
 
-        const bookedConsultantName = selectedConsultant.name;
-        const bookedTime = selectedTime;
+        // Uppdatera sista skärmens text
+        document.getElementById('finalMsg').innerText = 
+            `Tack ${name.split(' ')[0]}! Du har bokat ${bookingData.tech} den ${bookingData.date.toLowerCase()} kl. ${bookingData.time}.`;
 
-        document.getElementById('bookingForm').style.display = 'none';
-        document.getElementById('timeGrid').innerHTML = '';
-        document.getElementById('successMsg').style.display = 'block';
-        document.getElementById('customerName').value = '';
-        document.getElementById('customerEmail').value = '';
-        document.getElementById('issueText').value = '';
-        fileInput.value = '';
-        await fetchConsultants();
-        selectedConsultant = null;
-        selectedTime = null;
-        
-        console.log(`Bokning genomförd för ${name} (${email}) med ${bookedConsultantName} kl ${bookedTime}`);
+        navigate(3);
+        await renderConsultantDashboard();
     }
 
-    init();
+    async function openConsultantPortal(defaultTab) {
+        document.getElementById('consultantPortal').classList.add('open');
+        showPortalTab(defaultTab || (getCurrentConsultant() ? 'dashboard' : 'login'));
+        await renderConsultantDashboard();
+    }
+
+    function closeConsultantPortal() {
+        document.getElementById('consultantPortal').classList.remove('open');
+    }
+
+    function showPortalTab(tabName) {
+        document.querySelectorAll('.portal-panel').forEach((panel) => panel.classList.remove('active'));
+        document.getElementById(`panel-${tabName}`).classList.add('active');
+    }
+
+    async function registerConsultant() {
+        const name = document.getElementById('consultantRegisterName').value.trim();
+        const email = document.getElementById('consultantRegisterEmail').value.trim().toLowerCase();
+        const password = document.getElementById('consultantRegisterPassword').value.trim();
+
+        if (!name || !email.includes('@') || !password) {
+            alert('Fyll i namn, giltig e-post och lösenord.');
+            return;
+        }
+
+        try {
+            await apiFetch('/api/consultants/register', {
+                method: 'POST',
+                body: JSON.stringify({ name, email, password })
+            });
+
+            document.getElementById('consultantLoginEmail').value = email;
+            document.getElementById('consultantLoginPassword').value = password;
+            await loadConsultants();
+            await loginConsultant();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    async function loginConsultant() {
+        const email = document.getElementById('consultantLoginEmail').value.trim().toLowerCase();
+        const password = document.getElementById('consultantLoginPassword').value.trim();
+
+        try {
+            const data = await apiFetch('/api/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ email, password })
+            });
+            authToken = data.token;
+            currentConsultant = data.consultant;
+            localStorage.setItem('consultantAuthToken', authToken);
+            await loadConsultants();
+            await renderConsultantDashboard();
+            showPortalTab('dashboard');
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    function logoutConsultant() {
+        authToken = '';
+        currentConsultant = null;
+        localStorage.removeItem('consultantAuthToken');
+        selectedAvailabilityTimes = [];
+        document.querySelectorAll('#availabilityTimeGrid .time-pill').forEach((pill) => pill.classList.remove('selected-time'));
+        renderConsultantDashboard();
+        showPortalTab('login');
+    }
+
+    function toggleAvailabilityTime(element, time) {
+        if (!getCurrentConsultant()) {
+            alert('Logga in som konsult först.');
+            return;
+        }
+
+        if (selectedAvailabilityTimes.includes(time)) {
+            selectedAvailabilityTimes = selectedAvailabilityTimes.filter((item) => item !== time);
+            element.classList.remove('selected-time');
+            return;
+        }
+
+        selectedAvailabilityTimes.push(time);
+        element.classList.add('selected-time');
+    }
+
+    async function saveAvailability() {
+        const consultant = getCurrentConsultant();
+        const date = document.getElementById('availabilityDate').value.trim();
+
+        if (!consultant) {
+            alert('Logga in som konsult först.');
+            return;
+        }
+
+        if (!date || selectedAvailabilityTimes.length === 0) {
+            alert('Ange ett datum och minst en tid.');
+            return;
+        }
+
+        try {
+            await apiFetch('/api/consultants/me/availability', {
+                method: 'POST',
+                body: JSON.stringify({
+                    date,
+                    times: [...selectedAvailabilityTimes].sort()
+                })
+            });
+
+            document.getElementById('availabilityDate').value = '';
+            selectedAvailabilityTimes = [];
+            document.querySelectorAll('#availabilityTimeGrid .time-pill').forEach((pill) => pill.classList.remove('selected-time'));
+            await renderConsultantDashboard();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    async function renderConsultantDashboard() {
+        const consultant = getCurrentConsultant();
+        const loggedOut = document.getElementById('dashboardLoggedOut');
+        const loggedIn = document.getElementById('dashboardLoggedIn');
+
+        if (!consultant) {
+            loggedOut.style.display = 'block';
+            loggedIn.style.display = 'none';
+            return;
+        }
+
+        loggedOut.style.display = 'none';
+        loggedIn.style.display = 'block';
+        document.getElementById('consultantGreeting').innerText = consultant.name;
+        document.getElementById('consultantMeta').innerText = `${consultant.specialty} · ${consultant.email}`;
+
+        const consultantBookingsList = document.getElementById('consultantBookings');
+        const consultantBookingsEmpty = document.getElementById('consultantBookingsEmpty');
+        const consultantAvailabilityList = document.getElementById('consultantAvailability');
+        const consultantAvailabilityEmpty = document.getElementById('consultantAvailabilityEmpty');
+
+        try {
+            const [bookingsData, availabilityData] = await Promise.all([
+                apiFetch('/api/consultants/me/bookings'),
+                apiFetch('/api/consultants/me/availability')
+            ]);
+
+            const consultantBookings = bookingsData.bookings || [];
+            consultantBookingsList.innerHTML = consultantBookings.map((booking) => `
+            <li>
+                <strong>${booking.date} kl. ${booking.time}</strong>
+                ${booking.customerName} · ${booking.customerEmail}<br>
+                ${booking.issue || 'Ingen ärendebeskrivning angiven.'}
+            </li>
+        `).join('');
+            consultantBookingsEmpty.style.display = consultantBookings.length ? 'none' : 'block';
+
+            const consultantAvailability = availabilityData.availability || [];
+            consultantAvailabilityList.innerHTML = consultantAvailability.map((item) => `
+            <li>
+                <strong>${item.date}</strong>
+                ${item.times.join(', ')}
+            </li>
+        `).join('');
+            consultantAvailabilityEmpty.style.display = consultantAvailability.length ? 'none' : 'block';
+        } catch (error) {
+            consultantBookingsList.innerHTML = '';
+            consultantAvailabilityList.innerHTML = '';
+            consultantBookingsEmpty.innerText = error.message;
+            consultantAvailabilityEmpty.innerText = error.message;
+            consultantBookingsEmpty.style.display = 'block';
+            consultantAvailabilityEmpty.style.display = 'block';
+        }
+    }
+
+    // Hindra scroll i date-scroll från att påverka hela sidan för mycket på mobil
+    document.querySelector('.date-scroll').addEventListener('wheel', (evt) => {
+        evt.preventDefault();
+        document.querySelector('.date-scroll').scrollLeft += evt.deltaY;
+    });
+
+    document.getElementById('consultantPortal').addEventListener('click', (evt) => {
+        if (evt.target.id === 'consultantPortal') {
+            closeConsultantPortal();
+        }
+    });
+
+    renderBookingTimes();
+    renderAvailabilityTimes();
+    loadConsultants();
+    hydrateCurrentConsultant();
 </script>
 
 </body>
